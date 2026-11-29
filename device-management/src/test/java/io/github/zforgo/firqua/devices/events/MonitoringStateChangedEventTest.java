@@ -109,6 +109,7 @@ class MonitoringStateChangedEventTest {
 
         assertAll(
                 () -> assertEquals(createdDevice.id, state.deviceId()),
+                () -> assertEquals(createdDevice.type, state.deviceType()),
                 () -> assertEquals(createdDevice.effectiveEnabled, state.enabled()),
                 () -> assertEquals(ou.id, state.organisationId()),
                 () -> assertEquals(createdAsset.ipAddress, state.ipAddress()),
@@ -145,6 +146,7 @@ class MonitoringStateChangedEventTest {
 
         assertAll(
                 () -> assertEquals(changedDevice.id, state.deviceId()),
+                () -> assertEquals(changedDevice.type, state.deviceType()),
                 () -> assertEquals(changedDevice.effectiveEnabled, state.enabled()),
                 () -> assertEquals(changedDevice.organisationUnit.id, state.organisationId()),
                 () -> assertEquals(changedDevice.asset.ipAddress, state.ipAddress()),
@@ -183,6 +185,7 @@ class MonitoringStateChangedEventTest {
 
         assertAll(
                 () -> assertEquals(device.id, state.deviceId()),
+                () -> assertEquals(device.type, state.deviceType()),
                 () -> assertEquals(device.isEffectiveEnabled(), state.enabled()),
                 () -> assertEquals(device.organisationUnit.id, state.organisationId()),
                 () -> assertEquals(changedAsset.ipAddress, state.ipAddress()),
@@ -224,6 +227,7 @@ class MonitoringStateChangedEventTest {
 
         assertAll(
                 () -> assertEquals(changedDevice.id, state.deviceId()),
+                () -> assertEquals(changedDevice.type, state.deviceType()),
                 () -> assertEquals(changedDevice.effectiveEnabled, state.enabled()),
                 () -> assertEquals(changedDevice.organisationUnit.id, state.organisationId()),
                 () -> assertEquals(changedDevice.asset.ipAddress, state.ipAddress()),
@@ -268,6 +272,7 @@ class MonitoringStateChangedEventTest {
 
         assertAll(
                 () -> assertEquals(device.id, state.deviceId()),
+                () -> assertEquals(device.type, state.deviceType()),
                 () -> assertFalse(state.enabled()),
                 () -> assertEquals(device.organisationUnit.id, state.organisationId()),
                 () -> assertEquals(changedAsset.ipAddress, state.ipAddress()),
