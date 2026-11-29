@@ -63,6 +63,7 @@ class MonitoringStateProjector {
         );
         return new DeviceMonitoringState(
                 device.id,
+                device.type,
                 device.isEffectiveEnabled(),
                 device.organisationUnit.id,
                 ipAddress,

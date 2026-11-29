@@ -118,6 +118,7 @@ class MonitoringStateChangedDatabaseTest {
                         () -> assertEquals(ou.id, actual.state().organisationId()),
                         () -> assertEquals(createdAsset.ipAddress, actual.state().ipAddress()),
                         () -> assertEquals(createdAsset.stationId, actual.state().stationId()),
+                        () -> assertEquals(createdDevice.type, actual.state().deviceType()),
                         () -> assertThat(actual.state().labels(), containsOf(expectedLabels))
                 )
         );
@@ -149,6 +150,7 @@ class MonitoringStateChangedDatabaseTest {
                 () -> assertAll(
                         "state checks",
                         () -> assertEquals(changedDevice.id, actual.state().deviceId()),
+                        () -> assertEquals(changedDevice.type, actual.state().deviceType()),
                         () -> assertEquals(changedDevice.effectiveEnabled, actual.state().enabled()),
                         () -> assertEquals(changedDevice.organisationUnit.id, actual.state().organisationId()),
                         () -> assertEquals(changedDevice.asset.ipAddress, actual.state().ipAddress()),
@@ -186,6 +188,7 @@ class MonitoringStateChangedDatabaseTest {
                 () -> assertAll(
                         "state checks",
                         () -> assertEquals(device.id, actual.state().deviceId()),
+                        () -> assertEquals(device.type, actual.state().deviceType()),
                         () -> assertEquals(device.isEffectiveEnabled(), actual.state().enabled()),
                         () -> assertEquals(device.organisationUnit.id, actual.state().organisationId()),
                         () -> assertEquals(changedAsset.ipAddress, actual.state().ipAddress()),
@@ -226,6 +229,7 @@ class MonitoringStateChangedDatabaseTest {
                 () -> assertAll(
                         "state checks",
                         () -> assertEquals(changedDevice.id, actual.state().deviceId()),
+                        () -> assertEquals(changedDevice.type, actual.state().deviceType()),
                         () -> assertEquals(changedDevice.effectiveEnabled, actual.state().enabled()),
                         () -> assertEquals(changedDevice.organisationUnit.id, actual.state().organisationId()),
                         () -> assertEquals(changedDevice.asset.ipAddress, actual.state().ipAddress()),
@@ -269,6 +273,7 @@ class MonitoringStateChangedDatabaseTest {
                 () -> assertAll(
                         "state checks",
                         () -> assertEquals(device.id, actual.state().deviceId()),
+                        () -> assertEquals(device.type, actual.state().deviceType()),
                         () -> assertFalse(actual.state().enabled()),
                         () -> assertEquals(device.organisationUnit.id, actual.state().organisationId()),
                         () -> assertEquals(changedAsset.ipAddress, actual.state().ipAddress()),
