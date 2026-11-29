@@ -11,7 +11,7 @@
     </parent>
 
     <artifactId>device-management</artifactId>
-    <name>FIRQUA :: Asset and Device Manaement</name>
+    <name>FIRQUA :: Asset and Device Management</name>
     <packaging>quarkus</packaging>
 
 
