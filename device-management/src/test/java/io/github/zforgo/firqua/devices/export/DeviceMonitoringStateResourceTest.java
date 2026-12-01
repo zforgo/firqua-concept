@@ -9,6 +9,7 @@ import java.util.List;
 
 import jakarta.inject.Inject;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -35,15 +36,12 @@ import io.github.zforgo.firqua.test.liquibase.LiquibaseMigration;
 import static io.github.zforgo.firqua.test.liquibase.RunMode.PER_CLASS;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.both;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.emptyString;
-import static org.hamcrest.Matchers.everyItem;
-import static org.hamcrest.Matchers.in;
-import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @QuarkusTest
 @LiquibaseMigration(runMode = PER_CLASS, dropFirst = true, additionalContexts = "sample-data")
@@ -61,6 +59,7 @@ class DeviceMonitoringStateResourceTest {
     URI exportUri;
 
     @Test
+    @DisplayName("An empty 200-OK response produced when no devices to export")
     @Order(Integer.MAX_VALUE)
     void emptyResponse() {
         //noinspection Convert2MethodRef
@@ -75,8 +74,9 @@ class DeviceMonitoringStateResourceTest {
                 .contentType(startsWith("application/x-ndjson"))
                 .body(emptyString());
     }
-////TODO finish after rebase and refact
+
     @Test
+    @DisplayName("Every exported device item matching its stored data")
     void exportedItems() throws IOException {
         try (
                 var bodyStream = given()
@@ -94,26 +94,14 @@ class DeviceMonitoringStateResourceTest {
             assertNotNull(items);
             assertEquals(2, items.size());
             var expected = populate(items);
-            assertThat(items, both(everyItem(is(in(expected)))).and(containsInAnyOrder(expected)));
-
-//            assertThat(items, containsInAnyOrder(expected));
-            //TODO fine assert(s)
+            assertThat(items, containsInAnyOrder(expected));
         }
     }
 
-    private static List<DeviceMonitoringState> populate(List<DeviceMonitoringState> items) {
-        return items.stream()
-                .map(item -> {
-                    var device = Device.<Device<? extends Asset>> findById(item.deviceId());
-                    var asset = (IpAddressAware) device.asset;
-                    return DeviceMonitoringState.of(device, asset.getIpAddress().getAddress());
-                })
-                .toList();
-    }
-
     @Test
+    @DisplayName("Streams the export as chunked HTTP response")
     void isStreamed() throws IOException, InterruptedException {
-        try (var client = HttpClient.newHttpClient()) {
+        try (var client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()) {
             var resp = client.send(
                     HttpRequest.newBuilder(exportUri)
                             .header("Accept", "application/x-ndjson").build(),
@@ -129,10 +117,22 @@ class DeviceMonitoringStateResourceTest {
                     } catch (JsonProcessingException e) {
                         throw new RuntimeException(e);
                     }
-                }).count(); // wrap the checked exception
+                }).count();
+                assertEquals("chunked", resp.headers().firstValue("Transfer-Encoding").orElse(null));
+                assertTrue(resp.headers().firstValue("Content-Length").isEmpty());
                 assertEquals(2, count);
             }
         }
+    }
+
+    private static DeviceMonitoringState[] populate(List<DeviceMonitoringState> items) {
+        return items.stream()
+                .map(item -> {
+                    var device = Device.<Device<? extends Asset>> findById(item.deviceId());
+                    var asset = (IpAddressAware) device.asset;
+                    return DeviceMonitoringState.of(device, asset.getIpAddress().getAddress());
+                })
+                .toArray(DeviceMonitoringState[]::new);
     }
 
 }

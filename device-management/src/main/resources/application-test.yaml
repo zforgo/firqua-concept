@@ -16,3 +16,7 @@ quarkus:
     category:
       "liquibase":
         level: ERROR
+
+export:
+  flush:
+    flush-size: 1
