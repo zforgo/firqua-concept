@@ -8,14 +8,16 @@ import java.util.Map;
 
 import org.hibernate.query.TupleTransformer;
 
+import io.github.zforgo.firqua.devices.DeviceType;
 import io.github.zforgo.firqua.devices.events.DeviceMonitoringState;
 
 public class DeviceMonitoringStateTransformer implements TupleTransformer<DeviceMonitoringState> {
 
     private static final String LABEL_PREFIX = "label_";
-    private static final List<String> REQUIRED = List.of("deviceId", "enabled", "organisationId", "ipAddress", "stationId");
+    private static final List<String> REQUIRED = List
+            .of("deviceId", "deviceType", "enabled", "organisationId", "ipAddress", "stationId");
 
-    private int deviceIdIdx, enabledIdx, organisationIdIdx, ipAddressIdx, stationIdIdx;
+    private int deviceIdIdx, deviceTypeIdx, enabledIdx, organisationIdIdx, ipAddressIdx, stationIdIdx;
     private int[] labelIdx;
     private String[] labelKeys;
 
@@ -33,6 +35,7 @@ public class DeviceMonitoringStateTransformer implements TupleTransformer<Device
         }
         return new DeviceMonitoringState(
                 (Long) row[deviceIdIdx],
+                (DeviceType) row[deviceTypeIdx],
                 (Boolean) row[enabledIdx],
                 (Long) row[organisationIdIdx],
                 (String) row[ipAddressIdx],
@@ -61,6 +64,7 @@ public class DeviceMonitoringStateTransformer implements TupleTransformer<Device
             throw new IllegalStateException("Export query is missing aliases: " + missing);
         }
         deviceIdIdx = byAlias.get("deviceId");
+        deviceTypeIdx = byAlias.get("deviceType");
         enabledIdx = byAlias.get("enabled");
         organisationIdIdx = byAlias.get("organisationId");
         ipAddressIdx = byAlias.get("ipAddress");

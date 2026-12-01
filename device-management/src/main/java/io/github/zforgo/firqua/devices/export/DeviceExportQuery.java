@@ -23,12 +23,12 @@ class DeviceExportQuery {
 
     private static final String QUERY_PATTERN = """
             select d.id                as deviceId,
+                   d.type			   as deviceType,
                    d.effectiveEnabled  as enabled,
                    ou.id               as organisationId,
                    %s                  as ipAddress,
                    %s                  as stationId,
                    d.name              as label_device_name,
-                   d.type              as label_device_type,
                    a.name              as label_asset_name,
                    ou.slug             as label_organisation_unit
             from Device d

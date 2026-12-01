@@ -22,7 +22,7 @@ import io.github.zforgo.firqua.devices.events.DeviceMonitoringState;
 @Path("/internal/devices")
 public class DeviceMonitoringStateResource {
 
-	@Inject
+    @Inject
     ObjectMapper mapper;
 
     @Inject
