@@ -1,6 +1,5 @@
 package io.github.zforgo.firqua.devices.export;
 
-import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
@@ -9,11 +8,11 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.StreamingOutput;
 
+import org.jboss.resteasy.reactive.common.util.RestMediaType;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.databind.SerializationFeature;
 
 import io.quarkus.narayana.jta.QuarkusTransaction;
@@ -23,33 +22,36 @@ import io.github.zforgo.firqua.devices.events.DeviceMonitoringState;
 @Path("/internal/devices")
 public class DeviceMonitoringStateResource {
 
-    private static final int BUFFER_SIZE = 60 * 1024;
-
-    @Inject
+	@Inject
     ObjectMapper mapper;
 
     @Inject
     DeviceExportService exportService;
 
+    @Inject
+    ExportConfig exportConfig;
+
     @GET
     @Path("export")
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces(RestMediaType.APPLICATION_NDJSON)
     public StreamingOutput export() {
-        var writer = mapper.writerFor(DeviceMonitoringState.class)
-                .without(SerializationFeature.FLUSH_AFTER_WRITE_VALUE);
-        return out -> QuarkusTransaction.requiringNew().run(() -> exportDevices(out, writer));
+        return out -> QuarkusTransaction.requiringNew().run(() -> exportDevices(out));
     }
 
-    private void exportDevices(OutputStream out, ObjectWriter writer) {
+    private void exportDevices(OutputStream out) {
         try (
                 var results = exportService.results();
-                var generator = mapper.getFactory().createGenerator(new BufferedOutputStream(out, BUFFER_SIZE))
+                var writer = mapper.writerFor(DeviceMonitoringState.class)
+                        .without(SerializationFeature.FLUSH_AFTER_WRITE_VALUE)
+                        .withRootValueSeparator("\n").writeValues(out)
         ) {
-            generator.writeStartArray();
+            var count = 0;
             while (results.next()) {
-                writer.writeValue(generator, results.get());
+                writer.write(results.get());
+                if (exportConfig.flush().enabled() && ++count % exportConfig.flush().flushSize() == 0) {
+                    writer.flush();
+                }
             }
-            generator.writeEndArray();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
