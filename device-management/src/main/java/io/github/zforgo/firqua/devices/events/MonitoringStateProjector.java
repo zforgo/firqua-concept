@@ -1,7 +1,5 @@
 package io.github.zforgo.firqua.devices.events;
 
-import java.util.Map;
-
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.enterprise.event.Observes;
@@ -11,13 +9,10 @@ import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 import jakarta.transaction.Transactional.TxType;
 
-import org.jspecify.annotations.NonNull;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.github.zforgo.firqua.assets.Asset;
 import io.github.zforgo.firqua.assets.IpAddressAware;
-import io.github.zforgo.firqua.assets.StationAware;
 import io.github.zforgo.firqua.devices.Device;
 
 @ApplicationScoped
@@ -46,29 +41,9 @@ class MonitoringStateProjector {
         if (device.asset instanceof IpAddressAware ip) {
             ipAddress = ip.getIpAddress().getAddress();
         }
-        var state = getState(device, ipAddress);
+        var state = DeviceMonitoringState.of(device, ipAddress);
         exported.fire(DeviceMonitoringStateChanged.changed(state, mapper)); // same tx → outbox insert
 
     }
 
-    private static @NonNull DeviceMonitoringState getState(Device<?> device, String ipAddress) {
-        String stationId = null;
-        if (device.asset instanceof StationAware station) {
-            stationId = station.getStationId();
-        }
-        var labels = Map.of(
-                "organisation_unit", device.organisationUnit.slug,
-                "asset_name", device.asset.name,
-                "device_name", device.name
-        );
-        return new DeviceMonitoringState(
-                device.id,
-                device.type,
-                device.isEffectiveEnabled(),
-                device.organisationUnit.id,
-                ipAddress,
-                stationId,
-                labels
-        );
-    }
 }
