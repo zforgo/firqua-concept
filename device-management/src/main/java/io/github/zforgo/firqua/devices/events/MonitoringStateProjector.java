@@ -41,7 +41,7 @@ class MonitoringStateProjector {
         if (device.asset instanceof IpAddressAware ip) {
             ipAddress = ip.getIpAddress().getAddress();
         }
-        var state = DeviceMonitoringState.of(device, ipAddress);
+        var state = DeviceMonitoringStateFactory.of(device, ipAddress);
         exported.fire(DeviceMonitoringStateChanged.changed(state, mapper)); // same tx → outbox insert
 
     }
