@@ -31,6 +31,7 @@ import io.github.zforgo.firqua.assets.Asset;
 import io.github.zforgo.firqua.assets.IpAddressAware;
 import io.github.zforgo.firqua.devices.Device;
 import io.github.zforgo.firqua.devices.events.DeviceMonitoringState;
+import io.github.zforgo.firqua.devices.events.DeviceMonitoringStateFactory;
 import io.github.zforgo.firqua.test.liquibase.LiquibaseMigration;
 
 import static io.github.zforgo.firqua.test.liquibase.RunMode.PER_CLASS;
@@ -130,7 +131,7 @@ class DeviceMonitoringStateResourceTest {
                 .map(item -> {
                     var device = Device.<Device<? extends Asset>> findById(item.deviceId());
                     var asset = (IpAddressAware) device.asset;
-                    return DeviceMonitoringState.of(device, asset.getIpAddress().getAddress());
+                    return DeviceMonitoringStateFactory.of(device, asset.getIpAddress().getAddress());
                 })
                 .toArray(DeviceMonitoringState[]::new);
     }
