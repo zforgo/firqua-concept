@@ -21,7 +21,9 @@
         <quarkus.platform.version>3.38.0</quarkus.platform.version>
         <skipITs>true</skipITs>
         <surefire-plugin.version>3.5.6</surefire-plugin.version>
+
         <debezium-quarkus-outbox.version>3.7.1.Final</debezium-quarkus-outbox.version>
+        <quarkus-wiremock.version>2.0.0</quarkus-wiremock.version>
     </properties>
 
     <dependencyManagement>
@@ -43,6 +45,12 @@
                 <artifactId>debezium-quarkus-outbox</artifactId>
                 <version>${debezium-quarkus-outbox.version}</version>
             </dependency>
+            <dependency>
+                <groupId>io.quarkiverse.wiremock</groupId>
+                <artifactId>quarkus-wiremock-test</artifactId>
+                <version>${quarkus-wiremock.version}</version>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
 
@@ -130,6 +138,7 @@
 
     <modules>
         <module>../tools/test-data-tools</module>
+        <module>../tools/quarkus-wiremock-populator</module>
         <module>../tools/openapi-filter-response</module>
 
         <module>../device-management</module>
