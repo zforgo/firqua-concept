@@ -26,6 +26,34 @@ services:
     volumes:
       - ./device-simulator/ranges.ini:/etc/device-simulator/conf/ranges.ini:ro
     cap_add: [ NET_ADMIN ]
+  internal-prometheus:
+    image: prom/prometheus:v3.16.0-busybox
+    container_name: internal-prometheus
+    env_file:
+      - ./monitoring/prometheus/.env
+    entrypoint: [ "/bin/sh", "-c", "sh /templates/render-config.sh && exec /bin/prometheus \"$$@\"", "prometheus" ]
+    command:
+      - '--config.file=/run/prometheus/prometheus.yaml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+      - '--web.enable-lifecycle'
+    volumes:
+      - ./monitoring/prometheus/templates:/templates:ro
+      - prometheus-data:/prometheus
+    tmpfs:
+      - /run/prometheus
+    ports:
+      - "59090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- -T 3 http://localhost:9090/-/ready | grep -q 'Prometheus Server is Ready'"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
 
 networks:
   device-sos-network:
@@ -45,3 +73,4 @@ networks:
 
 volumes:
   device-manager-data:
+  prometheus-data:
