@@ -53,6 +53,11 @@
                 </execution>
             </executions>
             <goalsLists>
+                <goalsList artifactId="maven-dependency-plugin">
+                    <goals>
+                        <goal>properties</goal>
+                    </goals>
+                </goalsList>
                 <goalsList artifactId="maven-install-plugin">
                     <goals>
                         <goal>install</goal>
