@@ -1,0 +1,20 @@
+global:
+  scrape_interval: ${PROM_SCRAPE_INTERVAL}
+  evaluation_interval: ${PROM_EVAL_INTERVAL}
+
+scrape_configs:
+
+  - job_name: blackbox-icmp
+    metrics_path: /probe
+    params:
+      module: [icmp_ping]   # see blackbox.yml
+    http_sd_configs:
+      - url: "${PROM_HTTP_SD_ADDRESS}"
+        refresh_interval: ${PROM_HTTP_SD_REFRESH_INTERVAL}
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: ${PROM_BLACKBOX_ADDRESS}
