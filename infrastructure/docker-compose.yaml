@@ -30,7 +30,9 @@ services:
     image: prom/prometheus:v3.16.0-busybox
     container_name: internal-prometheus
     env_file:
-      - ./monitoring/prometheus/.env
+      - ./monitoring/prometheus/defaults.env
+      - path: ./monitoring/prometheus/.env
+        required: false
     entrypoint: [ "/bin/sh", "-c", "sh /templates/render-config.sh && exec /bin/prometheus \"$$@\"", "prometheus" ]
     command:
       - '--config.file=/run/prometheus/prometheus.yaml'
