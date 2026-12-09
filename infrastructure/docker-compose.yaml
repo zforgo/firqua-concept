@@ -2,17 +2,17 @@ name: firqua-concept
 services:
   device-manager-db:
     image: postgres:18-alpine
-    command: [ "postgres", "-c", "config_file=/etc/postgresql/postgresql.conf" ]
-    ports:
-      - "65432:5432"
     environment:
       POSTGRES_USER: firqua
       POSTGRES_PASSWORD: firqua1234
       POSTGRES_DB: firqua
+    command: [ "postgres", "-c", "config_file=/etc/postgresql/postgresql.conf" ]
     volumes:
       - device-manager-data:/var/lib/postgresql
       - ./postgresql/postgresql.conf:/etc/postgresql/postgresql.conf:ro
       - ./postgresql/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+    ports:
+      - "65432:5432"
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
       interval: 10s
@@ -49,8 +49,39 @@ services:
       - "59090:9090"
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    networks:
+      internal-monitoring:
+    depends_on:
+      internal-prometheus-blackbox:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- -T 3 http://localhost:9090/-/ready | grep -q 'Prometheus Server is Ready'"]
+      test: [ "CMD-SHELL", "wget -qO- -T 3 http://localhost:9090/-/ready | grep -q 'Prometheus Server is Ready'" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+  internal-prometheus-blackbox:
+    image: prom/blackbox-exporter:v0.30.0-busybox
+    container_name: internal-prometheus-blackbox
+    hostname: internal-prometheus-blackbox
+    command:
+      - '--config.file=/etc/blackbox_exporter/config.yaml'
+      - '--log.level=debug'
+    volumes:
+      - ./monitoring/blackbox-exporter/config.yaml:/etc/blackbox_exporter/config.yaml:ro
+    ports:
+      - "59115:9115"
+    cap_add:
+      - NET_RAW
+    networks:
+      internal-monitoring:
+      device-sos-network:
+        ipv4_address: 172.56.0.2
+      device-meteo-network:
+        ipv4_address: 172.57.0.2
+    healthcheck:
+      test: [ "CMD", "wget", "--spider", "--quiet", "http://localhost:9115/metrics" ]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -58,6 +89,8 @@ services:
       start_interval: 2s
 
 networks:
+  internal-monitoring:
+    driver: bridge
   device-sos-network:
     driver: bridge
     ipam:
