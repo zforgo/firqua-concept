@@ -12,6 +12,9 @@ scrape_configs:
       - url: "${PROM_HTTP_SD_ADDRESS}"
         refresh_interval: ${PROM_HTTP_SD_REFRESH_INTERVAL}
     relabel_configs:
+      - source_labels: [__enabled]
+        regex: "false"
+        action: drop
       - source_labels: [__address__]
         target_label: __param_target
       - source_labels: [__param_target]
