@@ -140,5 +140,6 @@
         <module>../tools/openapi-filter-response</module>
 
         <module>../device-management</module>
+        <module>../device-monitoring</module>
     </modules>
 </project>
