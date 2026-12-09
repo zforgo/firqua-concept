@@ -22,9 +22,30 @@ defaults:
     shell: bash
 
 jobs:
+  changes:
+    runs-on: ubuntu-slim
+    outputs:
+      relevant: ${{ steps.filter.outputs.relevant }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          predicate-quantifier: 'every'
+          filters: |
+            relevant:
+              - '**'
+              - '!**/*.md'
+              - '!**/*.adoc'
+              - '!**/.dockerignore'
+              - '!infrastructure/**'
+              - '!.editorconfig'
+
   configure:
     name: "Configure workflow jobs"
-    runs-on: ubuntu-latest
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.changes == 'true'
+    runs-on: ubuntu-slim
     outputs:
       maven-repo-monthly-branch-cache-key: ${{ steps.cache-key.outputs.maven-repo-monthly-branch-cache-key }}
       maven-repo-monthly-cache-key: ${{ steps.cache-key.outputs.maven-repo-monthly-cache-key }}
@@ -109,3 +130,11 @@ jobs:
         with:
           path: ~/.m2/repository
           key: ${{ needs.configure.outputs.maven-repo-cache-key }}
+  ci-ok:
+    needs: [changes, configure, build]
+    if: always()
+    runs-on: ubuntu-slim
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+      - run: echo "OK"
