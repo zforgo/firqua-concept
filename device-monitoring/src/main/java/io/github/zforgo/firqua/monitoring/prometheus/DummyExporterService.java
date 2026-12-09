@@ -14,7 +14,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 public class DummyExporterService implements ExporterService {
 
     private final List<TargetItem> allTargets;
-    private final AtomicLong counter = new AtomicLong();
+    private static final AtomicLong counter = new AtomicLong();
 
     DummyExporterService() {
         var rnd = new Random();
