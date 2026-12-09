@@ -1,0 +1,11 @@
+/var/log/icmp/ping.log {
+    daily
+    rotate 15
+    compress
+    copytruncate
+    missingok
+    notifempty
+    dateext
+    dateyesterday
+    dateformat -%Y-%m-%d
+}
