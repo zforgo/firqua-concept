@@ -16,7 +16,7 @@ public class BlackboxExporterResource {
 
     @GET
     @Path("/targets")
-	@Produces(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
     public List<TargetItem> listTargets() {
         return exporterService.getTargets();
     }
