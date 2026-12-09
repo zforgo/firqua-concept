@@ -1,6 +1,11 @@
 #!/bin/sh
 set -eu
 
+# ICMP log config
+ICMP_LOG_DIR="${ICMP_LOG_DIR:-/var/log/icmp}"
+ICMP_LOG_FILE="$ICMP_LOG_DIR/ping.log"
+
+# IP ranges config
 CONFIG=${RANGES_CONFIG:-/etc/device-simulator/conf/ranges.ini}
 
 if [ ! -r "$CONFIG" ]; then
@@ -57,6 +62,7 @@ add_range() {
 }
 
 # --- read the INI file ---------------------------------------------------------
+echo "-- Configuring IP address based on $CONFIG --"
 section="" base="" count=""
 
 while IFS= read -r line || [ -n "$line" ]; do
@@ -80,9 +86,30 @@ while IFS= read -r line || [ -n "$line" ]; do
     esac
 done <"$CONFIG"
 
+# add bind ip address ranges by config
 [ -n "$section" ] && add_range "$section" "$base" "$count"
 
-trap 'exit 0' TERM INT
+# initialize ICMP log and catch up on a missed rotation
+printf "-- Initializing logging for incoming ICMP requests --"
+mkdir -p "$ICMP_LOG_DIR"
+logrotate -s "$ICMP_LOG_DIR/logrotate.status" /etc/logrotate.d/icmp-ping || true
+
+# enable logging incoming ICMP requests
+tcpdump -l -nn -tttt -i any -Q in \
+    '(icmp and icmp[icmptype] == icmp-echo) or (icmp6 and ip6[40] == 128)' \
+    >>"$ICMP_LOG_FILE" 2>/dev/null &
+LOGGER_PID=$!
+
+crond -b -L /dev/null
+printf " [DONE]\n"
+
+cleanup() {
+  kill "$LOGGER_PID" 2>/dev/null || true
+  pkill -x crond 2>/dev/null || true
+  exit 0
+}
+
+trap cleanup TERM INT
 while :; do
     sleep 3600 &
     wait $!
