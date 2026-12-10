@@ -6,6 +6,8 @@ permissions:
   pull-requests: read
 
 on:
+  push:
+    branches: [ main, '**/_main' ]
   pull_request:
     types: [ opened, synchronize, reopened, ready_for_review ]
     branches: [ main, '**/_main' ]
@@ -19,7 +21,7 @@ concurrency:
 
 env:
   LANG: en_US.UTF-8
-  COMMON_MAVEN_ARGS: "--errors --batch-mode --fail-at-end -T2C"
+  COMMON_MAVEN_ARGS: "-T2C --no-transfer-progress --errors --batch-mode --fail-at-end"
 defaults:
   run:
     shell: bash
@@ -43,36 +45,20 @@ jobs:
               - '!**/.dockerignore'
               - '!infrastructure/**'
               - '!.editorconfig'
-
-  configure:
-    name: "Configure workflow jobs"
-    needs: changes
-    if: github.event_name != 'pull_request' || needs.changes.outputs.relevant == 'true'
-    runs-on: ubuntu-slim
-    outputs:
-      maven-repo-monthly-branch-cache-key: ${{ steps.cache-key.outputs.maven-repo-monthly-branch-cache-key }}
-      maven-repo-monthly-cache-key: ${{ steps.cache-key.outputs.maven-repo-monthly-cache-key }}
-      maven-repo-cache-key: ${{ steps.cache-key.outputs.maven-repo-cache-key }}
-      incremental-build-cache-key: ${{ steps.cache-key.outputs.incremental-build-cache-key }}
-      incremental-build-root-cache-key: ${{ steps.cache-key.outputs.incremental-build-root-cache-key }}
-    steps:
-      - name: Generate cache key
-        id: cache-key
-        run: |
-          CURRENT_BRANCH="${{github.base_ref || github.ref_name }}"
-          CURRENT_MONTH=$(/bin/date -u "+%Y-%m")
-          CURRENT_WEEK=$(/bin/date -u "+%Y-%U")
-          ROOT_MAVEN_CACHE_KEY="maven-repo-cache"
-          echo "maven-repo-monthly-cache-key=${ROOT_MAVEN_CACHE_KEY}-${CURRENT_MONTH}" >> $GITHUB_OUTPUT
-          echo "maven-repo-monthly-branch-cache-key=${ROOT_MAVEN_CACHE_KEY}-${CURRENT_MONTH}-${CURRENT_BRANCH}" >> $GITHUB_OUTPUT
-          echo "maven-repo-cache-key=${ROOT_MAVEN_CACHE_KEY}-${CURRENT_MONTH}-${CURRENT_BRANCH}-${CURRENT_WEEK}" >> $GITHUB_OUTPUT
-          ROOT_BUILD_CACHE_KEY="incremental-build-cache"
-          echo "incremental-build-cache-key=${ROOT_BUILD_CACHE_KEY}-${{ github.run_id }}-${{ github.run_attempt }}" >> $GITHUB_OUTPUT
-          echo "incremental-build-root-cache-key=${ROOT_BUILD_CACHE_KEY}" >> $GITHUB_OUTPUT
   build:
     name: "Build and run tests"
-    needs: configure
+    needs: changes
+    if: >-
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.relevant == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    env:
+      BUILD_CACHE_KEY: build-${{ github.run_id }}-${{ github.run_attempt }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -83,22 +69,30 @@ jobs:
           distribution: temurin
           java-version: 25
 
-      - name: Restore cached Maven Local Repository
-        uses: actions/cache/restore@v6.1.0
-        with:
-          path: ~/.m2/repository
-          key: ${{ needs.configure.outputs.maven-repo-cache-key }}
-          restore-keys: |
-            ${{ needs.configure.outputs.maven-repo-monthly-branch-cache-key }}-
-            ${{ needs.configure.outputs.maven-repo-monthly-cache-key }}-
+      - name: Compute cache period
+        id: period
+        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
 
-      - name: Restore Incremental Build Cache
+
+      - name: Restore Maven repository
+        id: maven-repo-restore
         uses: actions/cache/restore@v6.1.0
         with:
-          path: ./.cache
-          key: ${{ needs.configure.outputs.incremental-build-cache-key }}
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-repo-${{ steps.period.outputs.month }}-${{ hashFiles('**/pom.xml', '.mvn/extensions.xml', '.mvn/wrapper/maven-wrapper.properties') }}
           restore-keys: |
-            ${{ needs.configure.outputs.incremental-build-root-cache-key }}-
+            maven-repo-${{ steps.period.outputs.month }}-
+            maven-repo-
+
+      - name: Restore incremental build cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: .cache
+          key: ${{ env.BUILD_CACHE_KEY }}
+          restore-keys: |
+            build-
 
       - name: Populate Maven Local Repository
         run: >-
@@ -121,20 +115,34 @@ jobs:
         uses: actions/cache/save@v6.1.0
         with:
           path: ./.cache
-          key: ${{ needs.configure.outputs.incremental-build-cache-key }}
+          key: ${{ env.BUILD_CACHE_KEY }}
 
-      - name: Delete snapshots from cache
-        if: always()
-        run: find ~/.m2 -name \*-SNAPSHOT -type d -exec rm -rf {} +
+      - name: Delete snapshots from local Maven repository
+        if: steps.maven-repo-restore.outputs.cache-hit != 'true'
+        run: find ~/.m2/repository -name '*-SNAPSHOT' -type d -prune -exec rm -rf {} +
 
       - name: Save Maven Local Repository
-        if: always()
+        if: steps.maven-repo-restore.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6.1.0
         with:
-          path: ~/.m2/repository
-          key: ${{ needs.configure.outputs.maven-repo-cache-key }}
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: ${{ steps.maven-repo-restore.outputs.cache-primary-key }}
+
+      - name: Evict older build caches
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/merge', github.event.pull_request.number) || github.ref }}
+        run: |
+          gh cache list --ref "$REF" --key build- --limit 100 --json id,key \
+            --jq ".[] | select(.key != \"$BUILD_CACHE_KEY\") | .id" \
+          | xargs -r -n1 gh cache delete
+
   ci-ok:
-    needs: [changes, configure, build]
+    needs: [ changes, build ]
     if: always()
     runs-on: ubuntu-slim
     steps:
