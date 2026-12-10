@@ -10,6 +10,9 @@ import java.util.stream.IntStream;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+/**
+ * Just for demonstration purpose. Remove right after is possible.
+ */
 @ApplicationScoped
 public class DummyExporterService implements ExporterService {
 
