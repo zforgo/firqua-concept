@@ -1,4 +1,4 @@
-# device-management
+# device-management CodeQL should skip
 
 This project uses Quarkus, the Supersonic Subatomic Java Framework.
 
