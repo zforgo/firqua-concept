@@ -44,7 +44,7 @@ jobs:
   configure:
     name: "Configure workflow jobs"
     needs: changes
-    if: github.event_name != 'pull_request' || needs.changes.outputs.changes == 'true'
+    if: github.event_name != 'pull_request' || needs.changes.outputs.relevant == 'true'
     runs-on: ubuntu-slim
     outputs:
       maven-repo-monthly-branch-cache-key: ${{ steps.cache-key.outputs.maven-repo-monthly-branch-cache-key }}
