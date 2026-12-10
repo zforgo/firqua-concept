@@ -14,6 +14,11 @@ on:
   schedule:
     - cron: "0 */6 * * *"
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   LANG: en_US.UTF-8
   COMMON_MAVEN_ARGS: "--errors --batch-mode --fail-at-end -T2C"
