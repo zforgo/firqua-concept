@@ -1,0 +1,10 @@
+quarkus:
+  log:
+    category:
+      "io.quarkiverse.wiremock.devservice.WireMockServer":
+        level: ERROR
+
+  infinispan-client:
+    start-client: false
+    devservices:
+      enabled: false

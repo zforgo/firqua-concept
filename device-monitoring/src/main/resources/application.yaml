@@ -1,0 +1,4 @@
+quarkus:
+  rest-client:
+    "device-management":
+      url: "http://localhost:8080/api"
