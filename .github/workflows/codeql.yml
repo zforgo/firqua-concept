@@ -22,6 +22,7 @@ on:
       - '.editorconfig'
   pull_request:
     branches: [ main, '**/_main' ]
+    types: [ opened, synchronize, reopened, ready_for_review ]
     paths-ignore: *ignored
   schedule:
     - cron: '38 18 * * 2'
@@ -38,6 +39,7 @@ jobs:
     #   - https://gh.io/supported-runners-and-hardware-resources
     #   - https://gh.io/using-larger-runners (GitHub.com only)
     # Consider using larger runners or machines with greater resources for possible analysis time improvements.
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ${{ (matrix.language == 'swift' && 'macos-latest') || 'ubuntu-latest' }}
     permissions:
       # required for all workflows
