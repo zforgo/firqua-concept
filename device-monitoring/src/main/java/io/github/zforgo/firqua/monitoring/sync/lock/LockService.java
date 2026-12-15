@@ -3,6 +3,10 @@ package io.github.zforgo.firqua.monitoring.sync.lock;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -63,8 +67,24 @@ public class LockService {
         Log.debugf("Lock configured as lock timeout: %d ms, renew interval: %d nanos", lockTimeout.toMillis(), renewInterval);
     }
 
+    public <T> CompletionStage<T> withLock(String name, Executor executor, LockedWork<T> work) {
+        var lease = acquire(name);
+        try {
+            return CompletableFuture.supplyAsync(() -> {
+                try {
+                    return work.run(() -> keepAlive(lease));
+                } finally {
+                    release(lease);
+                }
+            }, executor);
+        } catch (RejectedExecutionException e) {
+            release(lease);
+            throw e;
+        }
+    }
+
     public <T> T withLock(String name, LockedWork<T> work) {
-        Lease lease = acquire(name);
+        var lease = acquire(name);
         try {
             return work.run(() -> keepAlive(lease));
         } finally {
