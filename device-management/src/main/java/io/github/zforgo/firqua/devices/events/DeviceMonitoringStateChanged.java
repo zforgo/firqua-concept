@@ -1,6 +1,7 @@
 package io.github.zforgo.firqua.devices.events;
 
 import java.time.Instant;
+import java.util.Map;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -53,7 +54,12 @@ public class DeviceMonitoringStateChanged implements ExportedEvent<Long, JsonNod
         );
     }
 
-    public static DeviceMonitoringStateChanged deleted(Long deviceId) {
-        return new DeviceMonitoringStateChanged(deviceId, "DeviceMonitoringStateDeleted", null);
+    public static DeviceMonitoringStateChanged deleted(Long deviceId, long version, ObjectMapper mapper) {
+        return new DeviceMonitoringStateChanged(
+                deviceId, "DeviceMonitoringStateDeleted",
+                mapper.valueToTree(
+                        Map.of("deviceId", deviceId, "version", version)
+                )
+        );
     }
 }

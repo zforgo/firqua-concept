@@ -24,6 +24,7 @@ class DeviceExportQuery {
     private static final String QUERY_PATTERN = """
             select d.id                as deviceId,
                    d.type			   as deviceType,
+                   d.version		   as version,
                    d.effectiveEnabled  as enabled,
                    ou.id               as organisationId,
                    %s                  as ipAddress,

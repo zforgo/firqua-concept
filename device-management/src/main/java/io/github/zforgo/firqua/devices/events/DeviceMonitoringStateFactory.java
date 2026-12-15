@@ -24,6 +24,7 @@ public class DeviceMonitoringStateFactory {
         return new DeviceMonitoringState(
                 device.id,
                 device.type,
+                device.version,
                 device.isEffectiveEnabled(),
                 device.organisationUnit.id,
                 ipAddress,

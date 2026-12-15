@@ -109,6 +109,7 @@ class MonitoringStateChangedEventTest {
 
         assertAll(
                 () -> assertEquals(createdDevice.id, state.deviceId()),
+                () -> assertEquals(0, state.version()),
                 () -> assertEquals(createdDevice.type, state.deviceType()),
                 () -> assertEquals(createdDevice.effectiveEnabled, state.enabled()),
                 () -> assertEquals(ou.id, state.organisationId()),
@@ -123,12 +124,13 @@ class MonitoringStateChangedEventTest {
     void deviceUpdated() {
         var device = MeteoSensorDevice.<MeteoSensorDevice> find("name", "DEV-METEO-001").firstResultOptional()
                 .orElseThrow(() -> new AssertionError("No Device found"));
+        var previousVersion = device.version;
+
         var changes = new MeteoSensorDeviceCreateDto();
         changes.assetId = device.asset.id;
         changes.organisationId = device.organisationUnit.id;
         changes.enabled = true;
         changes.name = "MET-CHANGED-001";
-
         var changedDevice = assertInstanceOf(MeteoSensorDeviceDto.class, deviceService.updateDevice(device.id, changes));
         assertAll(
                 () -> assertEquals(1, observer.getEvents().size()),
@@ -147,6 +149,7 @@ class MonitoringStateChangedEventTest {
         assertAll(
                 () -> assertEquals(changedDevice.id, state.deviceId()),
                 () -> assertEquals(changedDevice.type, state.deviceType()),
+                () -> assertEquals(previousVersion + 1, state.version()),
                 () -> assertEquals(changedDevice.effectiveEnabled, state.enabled()),
                 () -> assertEquals(changedDevice.organisationUnit.id, state.organisationId()),
                 () -> assertEquals(changedDevice.asset.ipAddress, state.ipAddress()),
@@ -160,6 +163,8 @@ class MonitoringStateChangedEventTest {
     void relatedAssetUpdated() {
         var device = MeteoSensorDevice.<MeteoSensorDevice> find("name", "DEV-METEO-001").firstResultOptional()
                 .orElseThrow(() -> new AssertionError("No Device found"));
+        var previousVersion = device.version;
+
         var assetChanges = new MeteoSensorAssetCreateDto();
         assetChanges.model = device.asset.model;
         assetChanges.vendor = device.asset.vendor;
@@ -186,6 +191,7 @@ class MonitoringStateChangedEventTest {
         assertAll(
                 () -> assertEquals(device.id, state.deviceId()),
                 () -> assertEquals(device.type, state.deviceType()),
+                () -> assertEquals(previousVersion + 1, state.version()),
                 () -> assertEquals(device.isEffectiveEnabled(), state.enabled()),
                 () -> assertEquals(device.organisationUnit.id, state.organisationId()),
                 () -> assertEquals(changedAsset.ipAddress, state.ipAddress()),
@@ -203,6 +209,8 @@ class MonitoringStateChangedEventTest {
                 .orElseThrow(() -> new AssertionError("No OrganisationUnit found"));
 
         assertNotEquals(ou.id, device.organisationUnit.id, "OrganisationUnit must changed");
+
+        var previousVersion = device.version;
 
         var changes = new MeteoSensorDeviceCreateDto();
         changes.assetId = device.asset.id;
@@ -228,6 +236,7 @@ class MonitoringStateChangedEventTest {
         assertAll(
                 () -> assertEquals(changedDevice.id, state.deviceId()),
                 () -> assertEquals(changedDevice.type, state.deviceType()),
+                () -> assertEquals(previousVersion + 1, state.version()),
                 () -> assertEquals(changedDevice.effectiveEnabled, state.enabled()),
                 () -> assertEquals(changedDevice.organisationUnit.id, state.organisationId()),
                 () -> assertEquals(changedDevice.asset.ipAddress, state.ipAddress()),
@@ -247,6 +256,8 @@ class MonitoringStateChangedEventTest {
                 () -> assertTrue(device.isEffectiveEnabled()),
                 () -> assertTrue(device.asset.enabled)
         );
+        var previousVersion = device.version;
+
         var assetChanges = new MeteoSensorAssetCreateDto();
         assetChanges.enabled = false;
         assetChanges.name = device.asset.name;
@@ -273,6 +284,7 @@ class MonitoringStateChangedEventTest {
         assertAll(
                 () -> assertEquals(device.id, state.deviceId()),
                 () -> assertEquals(device.type, state.deviceType()),
+                () -> assertEquals(previousVersion + 1, state.version()),
                 () -> assertFalse(state.enabled()),
                 () -> assertEquals(device.organisationUnit.id, state.organisationId()),
                 () -> assertEquals(changedAsset.ipAddress, state.ipAddress()),

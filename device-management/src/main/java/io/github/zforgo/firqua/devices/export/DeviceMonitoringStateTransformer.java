@@ -15,9 +15,9 @@ public class DeviceMonitoringStateTransformer implements TupleTransformer<Device
 
     private static final String LABEL_PREFIX = "label_";
     private static final List<String> REQUIRED = List
-            .of("deviceId", "deviceType", "enabled", "organisationId", "ipAddress", "stationId");
+            .of("deviceId", "deviceType", "version", "enabled", "organisationId", "ipAddress", "stationId");
 
-    private int deviceIdIdx, deviceTypeIdx, enabledIdx, organisationIdIdx, ipAddressIdx, stationIdIdx;
+    private int deviceIdIdx, deviceTypeIdx, versionIdx, enabledIdx, organisationIdIdx, ipAddressIdx, stationIdIdx;
     private int[] labelIdx;
     private String[] labelKeys;
 
@@ -36,6 +36,7 @@ public class DeviceMonitoringStateTransformer implements TupleTransformer<Device
         return new DeviceMonitoringState(
                 (Long) row[deviceIdIdx],
                 (DeviceType) row[deviceTypeIdx],
+                (Long) row[versionIdx],
                 (Boolean) row[enabledIdx],
                 (Long) row[organisationIdIdx],
                 (String) row[ipAddressIdx],
@@ -65,6 +66,7 @@ public class DeviceMonitoringStateTransformer implements TupleTransformer<Device
         }
         deviceIdIdx = byAlias.get("deviceId");
         deviceTypeIdx = byAlias.get("deviceType");
+        versionIdx = byAlias.get("version");
         enabledIdx = byAlias.get("enabled");
         organisationIdIdx = byAlias.get("organisationId");
         ipAddressIdx = byAlias.get("ipAddress");

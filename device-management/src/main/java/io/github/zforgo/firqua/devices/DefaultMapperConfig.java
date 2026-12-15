@@ -12,5 +12,6 @@ import org.mapstruct.Mapping;
 @Mapping(target = "asset", source = "dto")
 @Mapping(target = "organisationUnit", source = "organisationId")
 @Mapping(target = "id", ignore = true)
+@Mapping(target = "version", ignore = true)
 @interface DefaultMapperConfig {
 }

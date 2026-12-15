@@ -93,9 +93,11 @@ public class DeviceService implements PagedFilter<Device<? extends Asset>> {
 
     @Transactional(TxType.MANDATORY)
     void handleStateChange(@Observes ReferencedAssetChangeEvent event) {
+        var em = Device.getEntityManager();
         Device.<Device<?>> find("asset.id", event.assetId())
                 .stream()
                 .forEach(device -> {
+                    em.refresh(device, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
                     device.evaluateState();
                     deviceChangedEvent.fire(DeviceStateChanged.updated(device.id));
                 });
