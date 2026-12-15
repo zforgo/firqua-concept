@@ -30,7 +30,7 @@ class MonitoringStateProjector {
             case CREATED,
                  UPDATED ->
                 exportEvent(event.deviceId());
-            case REMOVED -> exported.fire(DeviceMonitoringStateChanged.deleted(event.deviceId()));
+            case REMOVED -> exported.fire(DeviceMonitoringStateChanged.deleted(event.deviceId(), event.version(), mapper));
         }
     }
 

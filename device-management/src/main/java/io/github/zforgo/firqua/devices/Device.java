@@ -17,6 +17,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import jakarta.validation.constraints.NotBlank;
 
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
@@ -60,6 +61,10 @@ public abstract class Device<T extends Asset> extends PanacheEntityBase {
     @ManyToOne(optional = false)
     @JoinColumn(name = "ORGANISATION_UNIT_ID", nullable = false)
     public OrganisationUnit organisationUnit;
+
+    @Version
+    @Column(name = "VERSION", nullable = false)
+    public long version;
 
     public void setAsset(T asset) {
         this.asset = asset;
