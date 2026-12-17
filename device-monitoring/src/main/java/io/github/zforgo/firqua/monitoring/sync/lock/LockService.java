@@ -25,7 +25,6 @@ import io.github.zforgo.firqua.monitoring.sync.SyncConfig;
 public class LockService {
 
     private final Duration lockTimeout;
-    private final long renewInterval;
 
     @Inject
     @Remote("monitoring-sync-locks")
@@ -34,14 +33,9 @@ public class LockService {
 
     @Inject
     LockService(SyncConfig syncConfig) {
-        lockTimeout = syncConfig.lockTimeout();
-        renewInterval = syncConfig.renewInterval()
-                .or(() -> Optional.of(Duration.ofNanos(lockTimeout.toNanos() / 3)))
-                .filter(r -> lockTimeout.compareTo(r) >= 0)
-                .orElseThrow(() -> new IllegalStateException("Renew interval must not be greater than lockTimeout"))
-                .toNanos();
+        lockTimeout = syncConfig.lock().timeout();
 
-        Log.debugf("Lock configured as lock timeout: %d ms, renew interval: %d nanos", lockTimeout.toMillis(), renewInterval);
+        Log.debugf("Lock timeout configured configured as: %d ms", lockTimeout.toMillis());
     }
 
     public <T> CompletionStage<T> withLock(String name, Executor executor, Supplier<T> work) {
@@ -63,7 +57,7 @@ public class LockService {
     private String acquire(String name) {
         var token = UUID.randomUUID().toString();
         var holder = locks.withFlags(Flag.FORCE_RETURN_VALUE)
-                .putIfAbsent(name, token, lockTimeout.toSeconds(), TimeUnit.SECONDS);
+                .putIfAbsent(name, token, lockTimeout.toMillis(), TimeUnit.MILLISECONDS);
         if (holder != null) {
             throw new LockUnavailableException(name, holder);
         }
