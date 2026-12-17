@@ -8,6 +8,7 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -31,30 +32,6 @@ public class LockService {
     @SuppressWarnings("CdiInjectionPointsInspection")
     RemoteCache<String, String> locks;
 
-    @FunctionalInterface
-    public interface Heartbeat {
-
-        void touch(); // throws LeaseLostException
-    }
-
-    @FunctionalInterface
-    public interface LockedWork<T> {
-
-        T run(Heartbeat heartbeat);
-    }
-
-    private static final class Lease {
-
-        final String name;
-        final String token;
-        long lastRenewal = System.nanoTime();
-
-        Lease(String name, String token) {
-            this.name = name;
-            this.token = token;
-        }
-    }
-
     @Inject
     LockService(SyncConfig syncConfig) {
         lockTimeout = syncConfig.lockTimeout();
@@ -67,64 +44,35 @@ public class LockService {
         Log.debugf("Lock configured as lock timeout: %d ms, renew interval: %d nanos", lockTimeout.toMillis(), renewInterval);
     }
 
-    public <T> CompletionStage<T> withLock(String name, Executor executor, LockedWork<T> work) {
-        var lease = acquire(name);
+    public <T> CompletionStage<T> withLock(String name, Executor executor, Supplier<T> work) {
+        var token = acquire(name);
         try {
             return CompletableFuture.supplyAsync(() -> {
                 try {
-                    return work.run(() -> keepAlive(lease));
+                    return work.get();
                 } finally {
-                    release(lease);
+                    release(name, token);
                 }
             }, executor);
         } catch (RejectedExecutionException e) {
-            release(lease);
+            release(name, token);
             throw e;
         }
     }
 
-    public <T> T withLock(String name, LockedWork<T> work) {
-        var lease = acquire(name);
-        try {
-            return work.run(() -> keepAlive(lease));
-        } finally {
-            release(lease);
-        }
-    }
-
-    private Lease acquire(String name) {
+    private String acquire(String name) {
         var token = UUID.randomUUID().toString();
         var holder = locks.withFlags(Flag.FORCE_RETURN_VALUE)
                 .putIfAbsent(name, token, lockTimeout.toSeconds(), TimeUnit.SECONDS);
         if (holder != null) {
             throw new LockUnavailableException(name, holder);
         }
-        return new Lease(name, token);
+        return token;
     }
 
-    private void keepAlive(Lease lease) {
-        long now = System.nanoTime();
-        if (now - lease.lastRenewal < renewInterval) {
-            return;
-        }
-
-        Optional.ofNullable(locks.getWithMetadata(lease.name))
-                .filter(metadata -> lease.token.equals(metadata.getValue()))
-                .map(
-                        metadata -> locks.replaceWithVersion(
-                                lease.name, lease.token,
-                                metadata.getVersion(), (int) lockTimeout.toSeconds()
-                        )
-                )
-                .filter(Boolean.TRUE::equals)
-                .orElseThrow(() -> new LeaseLostException(lease.name));
-
-        lease.lastRenewal = now;
-    }
-
-    private void release(Lease lease) {
-        Optional.ofNullable(locks.getWithMetadata(lease.name))
-                .filter(metadata -> lease.token.equals(metadata.getValue()))
-                .ifPresent(metadata -> locks.removeWithVersion(lease.name, metadata.getVersion()));
+    private void release(String name, String token) {
+        Optional.ofNullable(locks.getWithMetadata(name))
+                .filter(metadata -> token.equals(metadata.getValue()))
+                .ifPresent(metadata -> locks.removeWithVersion(name, metadata.getVersion()));
     }
 }
