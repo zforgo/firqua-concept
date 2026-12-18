@@ -1,0 +1,26 @@
+<infinispan
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="urn:infinispan:config:16.3 https://infinispan.org/schemas/infinispan-config-16.3.xsd
+                            urn:infinispan:config:counters:16.3 https://infinispan.org/schemas/infinispan-counters-config-16.3.xsd
+                            urn:infinispan:server:16.3 https://infinispan.org/schemas/infinispan-server-16.3.xsd"
+        xmlns="urn:infinispan:config:16.3"
+        xmlns:server="urn:infinispan:server:16.3"
+        xmlns:counters="urn:infinispan:config:counters:16.3">
+
+    <cache-container statistics="true">
+
+        <distributed-cache name="monitoring-devices" owners="2" mode="SYNC" statistics="true">
+            <encoding media-type="application/x-protostream"/>
+            <partition-handling when-split="DENY_READ_WRITES"/>
+        </distributed-cache>
+
+        <distributed-cache name="monitoring-sync-locks" owners="2" mode="SYNC" statistics="true">
+            <encoding media-type="application/x-protostream"/>
+            <partition-handling when-split="DENY_READ_WRITES"/>
+        </distributed-cache>
+
+        <counters:counters num-owners="2" reliability="CONSISTENT">
+            <counters:strong-counter name="monitoring-generation" initial-value="0" storage="PERSISTENT"/>
+        </counters:counters>
+    </cache-container>
+</infinispan>
