@@ -26,6 +26,25 @@ services:
     volumes:
       - ./device-simulator/ranges.ini:/etc/device-simulator/conf/ranges.ini:ro
     cap_add: [ NET_ADMIN ]
+  infinispan-cache:
+    image: quay.io/infinispan/server:16.3
+    environment:
+      USER: firqua
+      PASS: firqua1234
+    command: [ "-c", "infinispan.xml", "-c",
+               "/user-config/device-monitoring-caches.xml"
+    ]
+    volumes:
+      - ./infinispan:/user-config:ro
+    ports:
+      - "51222:11222"
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -sf http://localhost:11222/rest/v2/container/health/status | grep -q '^HEALTHY'" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
   internal-prometheus:
     image: prom/prometheus:v3.16.0-busybox
     container_name: internal-prometheus
