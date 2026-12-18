@@ -2,3 +2,12 @@ quarkus:
   rest-client:
     "device-management":
       url: "http://localhost:8080/api"
+
+  infinispan-client:
+    hosts: localhost:51222
+    username: firqua
+    password: firqua1234
+
+sync:
+  full-sync:
+    run-on-startup: false
