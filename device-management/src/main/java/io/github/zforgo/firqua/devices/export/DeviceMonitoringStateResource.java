@@ -15,6 +15,7 @@ import org.jboss.resteasy.reactive.common.util.RestMediaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 
+import io.quarkus.logging.Log;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 
 import io.github.zforgo.firqua.devices.events.DeviceMonitoringState;
@@ -52,6 +53,7 @@ public class DeviceMonitoringStateResource {
                     writer.flush();
                 }
             }
+            Log.infof("Exported %d items", count);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

@@ -4,7 +4,9 @@ quarkus:
       "io.quarkiverse.wiremock.devservice.WireMockServer":
         level: ERROR
 
+
   infinispan-client:
     start-client: false
+    use-schema-registration: false
     devservices:
       enabled: false

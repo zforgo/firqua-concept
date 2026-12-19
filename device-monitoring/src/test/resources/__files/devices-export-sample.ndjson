@@ -1,0 +1,10 @@
+{"deviceId":1,"deviceType":"METEO","enabled":true,"organisationId":101,"ipAddress":"10.0.0.1","stationId":"STATION-001","version":1,"labels":{"env":"test","rack":"R1"}}
+{"deviceId":2,"deviceType":"SOS","enabled":true,"organisationId":100,"ipAddress":"10.0.0.2","stationId":"STATION-002","version":1,"labels":{"env":"test","rack":"R2"}}
+{"deviceId":3,"deviceType":"METEO","enabled":false,"organisationId":101,"ipAddress":"10.0.0.3","stationId":"STATION-003","version":1,"labels":{"env":"test","rack":"R3"}}
+{"deviceId":4,"deviceType":"SOS","enabled":true,"organisationId":100,"ipAddress":"10.0.0.4","stationId":"STATION-004","version":1,"labels":{"env":"test","rack":"R4"}}
+{"deviceId":5,"deviceType":"METEO","enabled":true,"organisationId":101,"ipAddress":"10.0.0.5","stationId":"STATION-005","version":1,"labels":{"env":"test","rack":"R5"}}
+{"deviceId":6,"deviceType":"SOS","enabled":false,"organisationId":100,"ipAddress":"10.0.0.6","stationId":"STATION-006","version":1,"labels":{"env":"test","rack":"R6"}}
+{"deviceId":7,"deviceType":"METEO","enabled":true,"organisationId":101,"ipAddress":"10.0.0.7","stationId":"STATION-007","version":1,"labels":{"env":"test","rack":"R7"}}
+{"deviceId":8,"deviceType":"SOS","enabled":true,"organisationId":100,"ipAddress":"10.0.0.8","stationId":"STATION-008","version":1,"labels":{"env":"test","rack":"R8"}}
+{"deviceId":9,"deviceType":"METEO","enabled":false,"organisationId":101,"ipAddress":"10.0.0.9","stationId":"STATION-009","version":1,"labels":{"env":"test","rack":"R9"}}
+{"deviceId":10,"deviceType":"SOS","enabled":true,"organisationId":100,"ipAddress":"10.0.0.10","stationId":"STATION-010","version":1,"labels":{"env":"test","rack":"R10"}}

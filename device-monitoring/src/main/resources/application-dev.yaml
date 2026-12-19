@@ -2,3 +2,8 @@ quarkus:
   http:
     host: 0.0.0.0
     port: 9080
+
+  infinispan-client:
+    hosts: localhost:51222
+    username: firqua
+    password: firqua1234
