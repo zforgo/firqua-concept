@@ -80,7 +80,6 @@
             <testResource>
                 <directory>src/test/resources</directory>
             </testResource>
-            <!-- Same cache definitions as docker-compose, used by Infinispan Dev Services in tests -->
             <testResource>
                 <directory>../infrastructure/infinispan</directory>
                 <targetPath>infinispan</targetPath>
