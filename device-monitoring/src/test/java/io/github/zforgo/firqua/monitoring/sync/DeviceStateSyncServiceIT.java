@@ -16,6 +16,7 @@ import io.quarkus.infinispan.client.Remote;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.TestProfile;
 
+import io.github.zforgo.firqua.monitoring.InfinispanTestProfile;
 import io.github.zforgo.firqua.test.wiremock.BodyFile;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;

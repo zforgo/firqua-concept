@@ -12,20 +12,20 @@ import org.infinispan.counter.api.SyncStrongCounter;
 @ApplicationScoped
 public class GenerationService {
 
-    private static final String counterCache = "monitoring-generation";
+    private static final String counterName = "monitoring-generation";
     private final SyncStrongCounter generation;
 
     @SuppressWarnings("CdiInjectionPointsInspection")
     public GenerationService(RemoteCacheManager cacheManager) {
         var counterManager = RemoteCounterManagerFactory.asCounterManager(cacheManager);
         counterManager.defineCounter(
-                counterCache,
+                counterName,
                 CounterConfiguration.builder(CounterType.UNBOUNDED_STRONG)
                         .initialValue(0L)
                         .storage(Storage.PERSISTENT)
                         .build()
         );
-        this.generation = counterManager.getStrongCounter(counterCache).sync();
+        this.generation = counterManager.getStrongCounter(counterName).sync();
     }
 
     public long current() {

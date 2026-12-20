@@ -15,6 +15,7 @@ import io.quarkiverse.wiremock.devservice.ConnectWireMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.TestProfile;
 
+import io.github.zforgo.firqua.monitoring.RestClientOnlyTestProfile;
 import io.github.zforgo.firqua.test.wiremock.BodyFile;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;

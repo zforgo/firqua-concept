@@ -12,6 +12,7 @@ import org.junit.jupiter.api.condition.DisabledIfEnvironmentVariable;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.TestProfile;
 
+import io.github.zforgo.firqua.monitoring.InfinispanTestProfile;
 import io.github.zforgo.firqua.monitoring.sync.lock.LockService;
 import io.github.zforgo.firqua.monitoring.sync.lock.LockUnavailableException;
 
