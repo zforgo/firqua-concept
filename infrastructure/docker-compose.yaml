@@ -63,7 +63,7 @@ services:
       - ./monitoring/prometheus/templates:/templates:ro
       - prometheus-data:/prometheus
     tmpfs:
-      - /run/prometheus
+      - /run/prometheus:mode=1777
     ports:
       - "59090:9090"
     extra_hosts:
