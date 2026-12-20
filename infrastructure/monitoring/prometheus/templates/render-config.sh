@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
 
+umask 077
+
 TEMPLATE=/templates/prometheus.tpl.yaml
 OUT=/run/prometheus/prometheus.yaml
 
