@@ -1,4 +1,4 @@
-package io.github.zforgo.firqua.monitoring.sync;
+package io.github.zforgo.firqua.monitoring;
 
 import java.util.Map;
 

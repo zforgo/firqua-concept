@@ -8,16 +8,18 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 
+import io.github.zforgo.firqua.monitoring.store.DeviceStateRegistry;
+
 @Path("/blackbox")
 public class BlackboxExporterResource {
 
     @Inject
-    ExporterService exporterService;
+    DeviceStateRegistry stateRegistry;
 
     @GET
     @Path("/targets")
     @Produces(MediaType.APPLICATION_JSON)
     public List<TargetItem> listTargets() {
-        return exporterService.getTargets();
+        return stateRegistry.targetItems();
     }
 }

@@ -1,5 +1,7 @@
 package io.github.zforgo.firqua.monitoring.store;
 
+import java.util.List;
+import java.util.Map;
 import java.util.function.UnaryOperator;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -10,7 +12,10 @@ import org.infinispan.client.hotrod.RemoteCache;
 
 import io.quarkus.infinispan.client.Remote;
 
+import io.github.zforgo.firqua.monitoring.prometheus.TargetItem;
 import io.github.zforgo.firqua.monitoring.sync.DeviceState;
+
+import static java.util.function.Predicate.not;
 
 @ApplicationScoped
 public class DeviceStateRegistry {
@@ -40,6 +45,25 @@ public class DeviceStateRegistry {
         return devicesCache.query("DELETE FROM monitoring.DeviceEntry e where e.deleted = true or e.generation < :gen")
                 .setParameter("gen", gen)
                 .executeStatement();
+    }
+
+    public List<TargetItem> targetItems() {
+        return devicesCache.values().stream()
+                .filter(not(DeviceEntry::deleted))
+                .map(DeviceStateRegistry::toTargetItem)
+                .toList();
+    }
+
+    private static TargetItem toTargetItem(DeviceEntry entry) {
+        var labels = Map.of(
+                "device_id", String.valueOf(entry.deviceId()),
+                "device_type", entry.deviceState().deviceType(),
+                "organisation_id", String.valueOf(entry.deviceState().organisationId()),
+                "station_id", String.valueOf(entry.deviceState().stationId()),
+                "__enabled", Boolean.toString(entry.deviceState().enabled())
+
+        );
+        return new TargetItem(entry.deviceState().ipAddress(), labels);
     }
 
     private void upsert(long deviceId, UnaryOperator<DeviceEntry> executive) {
