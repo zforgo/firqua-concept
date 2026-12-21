@@ -1,0 +1,9 @@
+kafka:
+  brokers:
+    - kafka:9092
+
+kafkaConnect:
+  enabled: true
+  clusters:
+    - name: local
+      url: http://debezium-connect:8083
