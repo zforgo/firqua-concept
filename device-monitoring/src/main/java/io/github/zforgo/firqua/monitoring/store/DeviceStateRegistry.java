@@ -41,6 +41,26 @@ public class DeviceStateRegistry {
         });
     }
 
+    public void applyChanged(DeviceState s, long gen) {
+        upsert(s.deviceId(), stored -> {
+            if (stored != null && stored.version() >= s.version()) {
+                return null;
+            }
+            var nextGen = stored == null ? gen : Math.max(stored.generation(), gen);
+            return DeviceEntry.live(s, nextGen);
+        });
+    }
+
+    public void applyDeleted(long deviceId, long version, long gen) {
+        upsert(deviceId, stored -> {
+            if (stored != null && stored.version() >= version) {
+                return null;
+            }
+            var nextGen = stored == null ? gen : Math.max(stored.generation(), gen);
+            return DeviceEntry.tombstone(deviceId, version, nextGen);
+        });
+    }
+
     public int sweep(long gen) {
         return devicesCache.query("DELETE FROM monitoring.DeviceEntry e where e.deleted = true or e.generation < :gen")
                 .setParameter("gen", gen)

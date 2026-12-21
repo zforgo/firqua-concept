@@ -1,5 +1,6 @@
 package io.github.zforgo.firqua.monitoring.sync;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -11,6 +12,7 @@ import jakarta.inject.Inject;
 
 import org.infinispan.client.hotrod.RemoteCache;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.condition.DisabledIfEnvironmentVariable;
@@ -67,6 +69,109 @@ class DeviceStateRegistryIT {
         );
     }
 
+    @Test
+    void itemChanged() {
+        assertTrue(devicesCache.isEmpty());
+        var states = randomStates(10);
+        states.forEach(state -> registry.applySnapshot(state, 1));
+        var tmp = states.removeFirst();
+        var mod = new DeviceState(
+                tmp.deviceId(),
+                tmp.deviceType(),
+                tmp.version() + 1,
+                !tmp.enabled(),
+                tmp.organisationId(),
+                tmp.ipAddress(),
+                tmp.stationId() + "-MOD",
+                tmp.labels()
+        );
+        states.add(mod);
+
+        registry.applyChanged(mod, 1);
+
+        var targets = registry.targetItems();
+        assertEquals(states.size(), targets.size());
+        var targetsById = targets.stream()
+                .collect(Collectors.toMap(target -> target.labels().get("device_id"), Function.identity()));
+        assertAll(
+                states.stream().map(
+                        state -> () -> assertTarget(state, targetsById.get(String.valueOf(state.deviceId())))
+                )
+        );
+    }
+
+    @Test
+    @DisplayName("Change not applied when given version is less than the stored one")
+    void itemNotChanged() {
+        assertTrue(devicesCache.isEmpty());
+        var states = randomStates(10);
+        states.forEach(state -> registry.applySnapshot(state, 1));
+        var tmp = states.getFirst();
+        var mod = new DeviceState(
+                tmp.deviceId(),
+                tmp.deviceType(),
+                -1,
+                !tmp.enabled(),
+                tmp.organisationId(),
+                tmp.ipAddress(),
+                tmp.stationId() + "-MOD",
+                tmp.labels()
+        );
+
+        registry.applyChanged(mod, 1);
+
+        var targets = registry.targetItems();
+        assertEquals(states.size(), targets.size());
+        var targetsById = targets.stream()
+                .collect(Collectors.toMap(target -> target.labels().get("device_id"), Function.identity()));
+        assertAll(
+                states.stream().map(
+                        state -> () -> assertTarget(state, targetsById.get(String.valueOf(state.deviceId())))
+                )
+        );
+    }
+
+    @Test
+    void itemRemoved() {
+        assertTrue(devicesCache.isEmpty());
+        var states = randomStates(10);
+        states.forEach(state -> registry.applySnapshot(state, 1));
+        var tmp = states.removeFirst();
+
+        registry.applyDeleted(tmp.deviceId(), tmp.version() + 1, 1);
+
+        var targets = registry.targetItems();
+        assertEquals(states.size(), targets.size());
+        var targetsById = targets.stream()
+                .collect(Collectors.toMap(target -> target.labels().get("device_id"), Function.identity()));
+        assertAll(
+                states.stream().map(
+                        state -> () -> assertTarget(state, targetsById.get(String.valueOf(state.deviceId())))
+                )
+        );
+    }
+
+    @Test
+    @DisplayName("Item not removed when given version is less than the stored one")
+    void itemNotRemoved() {
+        assertTrue(devicesCache.isEmpty());
+        var states = randomStates(10);
+        states.forEach(state -> registry.applySnapshot(state, 1));
+        var tmp = states.getFirst();
+
+        registry.applyDeleted(tmp.deviceId(), tmp.version(), 1);
+
+        var targets = registry.targetItems();
+        assertEquals(states.size(), targets.size());
+        var targetsById = targets.stream()
+                .collect(Collectors.toMap(target -> target.labels().get("device_id"), Function.identity()));
+        assertAll(
+                states.stream().map(
+                        state -> () -> assertTarget(state, targetsById.get(String.valueOf(state.deviceId())))
+                )
+        );
+    }
+
     private static void assertTarget(DeviceState state, TargetItem target) {
         var device = "device %d".formatted(state.deviceId());
         assertNotNull(target, () -> "Missing target for " + device);
@@ -107,6 +212,6 @@ class DeviceStateRegistryIT {
                     "%s-ST_%04d".formatted(type, id),
                     Map.of()
             );
-        }).toList();
+        }).collect(Collectors.toCollection(ArrayList::new));
     }
 }

@@ -3,6 +3,21 @@ quarkus:
     "device-management":
       url: "http://localhost:8080/api"
 
+  messaging:
+    incoming:
+      device-monitoring-state:
+        connector: smallrye-kafka
+        topic: device.monitoring-state
+        auto:
+          offset:
+            reset: latest
+        group:
+          id: device-monitoring-${HOSTNAME}
+
+kafka:
+  bootstrap:
+    servers: "localhost:59092"
+
 sync:
   full-sync:
     run-on-startup: false
