@@ -4,6 +4,10 @@ quarkus:
       "io.quarkiverse.wiremock.devservice.WireMockServer":
         level: ERROR
 
+  messaging:
+    incoming:
+      device-monitoring-state:
+        connector: smallrye-in-memory
 
   infinispan-client:
     start-client: false
