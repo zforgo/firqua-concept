@@ -11,7 +11,7 @@ quarkus:
     username: firqua
     password: firqua1234
     jdbc:
-      url: jdbc:postgresql://localhost:65432/firqua
+      url: jdbc:postgresql://localhost:55432/firqua
 
   hibernate-orm:
     mapping:

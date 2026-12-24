@@ -1,0 +1,19 @@
+Configuration:
+  Appenders:
+    Console:
+      name: STDOUT
+      PatternLayout:
+        pattern: "[%d] %p %X{connector.context}%m (%c:%L)%n"
+  Loggers:
+    Root:
+      level: INFO
+      AppenderRef:
+        - ref: STDOUT
+    Logger:
+      - name: org.apache.kafka.connect.runtime.rest.RestServer
+        level: WARN
+      - name: io.debezium.connector.postgresql.PostgresStreamingChangeEventSource
+        level: WARN
+      - name: org.apache.kafka.connect.runtime.WorkerSourceTask
+        level: WARN
+
