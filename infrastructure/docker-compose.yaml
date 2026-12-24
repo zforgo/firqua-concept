@@ -1,18 +1,27 @@
 name: firqua-concept
+
+x-common-env: &common-env
+  TZ: ${TZ:-Europe/Budapest}
+
 services:
   device-manager-db:
     image: postgres:18-alpine
     environment:
+      <<: *common-env
       POSTGRES_USER: firqua
       POSTGRES_PASSWORD: firqua1234
       POSTGRES_DB: firqua
-    command: [ "postgres", "-c", "config_file=/etc/postgresql/postgresql.conf" ]
+    command: [ "postgres",
+               "-c", "config_file=/etc/postgresql/postgresql.conf",
+               "-c", "log_timezone=${TZ:-Europe/Budapest}",
+               "-c", "timezone=${TZ:-Europe/Budapest}"
+    ]
     volumes:
       - device-manager-data:/var/lib/postgresql
       - ./postgresql/postgresql.conf:/etc/postgresql/postgresql.conf:ro
       - ./postgresql/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
     ports:
-      - "65432:5432"
+      - "55432:5432"
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
       interval: 10s
@@ -22,13 +31,15 @@ services:
       start_interval: 1s
   device-simulator:
     build: ./device-simulator
-    networks: [ device-sos-network, device-meteo-network ]
+    environment: *common-env
     volumes:
       - ./device-simulator/ranges.ini:/etc/device-simulator/conf/ranges.ini:ro
+    networks: [ device-sos-network, device-meteo-network ]
     cap_add: [ NET_ADMIN ]
   infinispan-cache:
     image: quay.io/infinispan/server:16.3
     environment:
+      <<: *common-env
       USER: firqua
       PASS: firqua1234
     command: [ "-c", "infinispan.xml", "-c",
@@ -47,7 +58,7 @@ services:
       start_interval: 1s
   internal-prometheus:
     image: prom/prometheus:v3.16.0-busybox
-    container_name: internal-prometheus
+    environment: *common-env
     env_file:
       - ./monitoring/prometheus/defaults.env
       - path: ./monitoring/prometheus/.env
@@ -82,8 +93,8 @@ services:
       start_interval: 2s
   internal-prometheus-blackbox:
     image: prom/blackbox-exporter:v0.30.0-busybox
-    container_name: internal-prometheus-blackbox
     hostname: internal-prometheus-blackbox
+    environment: *common-env
     command:
       - '--config.file=/etc/blackbox_exporter/config.yaml'
       - '--log.level=debug'
@@ -108,9 +119,10 @@ services:
       start_interval: 500ms
   kafka:
     image: apache/kafka:4.4.0
-    ports:
-      - "59092:29092"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
     environment:
+      <<: *common-env
       CLUSTER_ID: "xdBkjcdBRP2NV_dcnjiZ8Q"
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -126,8 +138,8 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_LOG_DIRS: /var/lib/kafka/data
-    volumes:
-      - kafka-data:/var/lib/kafka/data
+    ports:
+      - "59092:29092"
     healthcheck:
       test: [ "CMD-SHELL", "/opt/kafka/bin/kafka-cluster.sh api-versions --bootstrap-server localhost:9092 >/dev/null 2>&1" ]
       interval: 10s
@@ -136,6 +148,9 @@ services:
   debezium-connect:
     image: quay.io/debezium/connect:3.8
     environment:
+      <<: *common-env
+      KAFKA_OPTS: "-Duser.timezone=${TZ:-Europe/Budapest}"
+      KAFKA_LOG4J_OPTS: "-Dlog4j2.configurationFile=/kafka/connect-log4j2.yaml"
       BOOTSTRAP_SERVERS: kafka:9092
       GROUP_ID: connect-cluster
       CONFIG_STORAGE_TOPIC: connect_configs
@@ -148,6 +163,7 @@ services:
     entrypoint: [ "/bin/bash", "-c" ]
     command: [ "exec /kafka/bin/connect-standalone.sh /config/worker.properties /connectors/*.json" ]
     volumes:
+      - ./debezium/connect-log4j2.yaml:/kafka/connect-log4j2.yaml:ro
       - ./debezium/worker.properties:/config/worker.properties:ro
       - ./debezium/connectors:/connectors:ro
       - connect-offsets:/kafka/data
@@ -158,7 +174,6 @@ services:
         condition: service_healthy
       device-manager-db:
         condition: service_healthy
-
     healthcheck:
       test: [ "CMD", "curl", "-fs", "http://localhost:8083/connectors" ]
       interval: 5s
@@ -166,15 +181,17 @@ services:
 
   redpanda-console:
     image: docker.redpanda.com/redpandadata/console:v3.15.0
-    ports:
-      - "58090:8080"
     environment:
+      <<: *common-env
       CONFIG_FILEPATH: /etc/redpanda-console/config.yaml
     volumes:
       - ./redpanda-console/config.yaml:/etc/redpanda-console/config.yaml:ro
+    ports:
+      - "58090:8080"
     depends_on:
       - kafka
       - debezium-connect
+
 networks:
   internal-monitoring:
     driver: bridge
