@@ -144,7 +144,6 @@ services:
       test: [ "CMD-SHELL", "/opt/kafka/bin/kafka-cluster.sh api-versions --bootstrap-server localhost:9092 >/dev/null 2>&1" ]
       interval: 10s
       retries: 10
-
   debezium-connect:
     image: quay.io/debezium/connect:3.8
     environment:
