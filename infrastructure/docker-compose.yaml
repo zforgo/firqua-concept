@@ -159,6 +159,7 @@ services:
       OFFSET_STORAGE_REPLICATION_FACTOR: 1
 
       DEVICE_DB_DEBEZIUM_PASSWORD: debezium1234
+      METEO_ORACLE_DB_DEBEZIUM_PASSWORD: debezium1234
     entrypoint: [ "/bin/bash", "-c" ]
     command: [ "exec /kafka/bin/connect-standalone.sh /config/worker.properties /connectors/*.json" ]
     volumes:
@@ -172,6 +173,8 @@ services:
       kafka:
         condition: service_healthy
       device-manager-db:
+        condition: service_healthy
+      external-meteo-oracle:
         condition: service_healthy
     healthcheck:
       test: [ "CMD", "curl", "-fs", "http://localhost:8083/connectors" ]
@@ -196,6 +199,7 @@ services:
       ORACLE_PASSWORD: admin1234
       APP_USER: meteo
       APP_USER_PASSWORD: meteo1234
+      DEBEZIUM_PASSWORD: debezium1234
     volumes:
       - external-oracle-data:/opt/oracle/oradata
       - ./sensors/oracle/:/container-entrypoint-initdb.d
