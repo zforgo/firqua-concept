@@ -1,0 +1,22 @@
+{
+  "name": "meteo-oracle-source",
+  "config": {
+    "connector.class": "io.debezium.connector.oracle.OracleConnector",
+    "tasks.max": "1",
+    "topic.prefix": "meteo-oracle",
+    "database.hostname": "external-meteo-oracle",
+    "database.port": "1521",
+    "database.user": "C##DEBEZIUM",
+    "database.password": "${env:METEO_ORACLE_DB_DEBEZIUM_PASSWORD}",
+    "database.dbname": "XE",
+    "database.pdb.name": "XEPDB1",
+    "table.include.list": "METEO\\.METERED_VALUES,METEO\\.SENSOR_METRICS,METEO\\.METRIC_TYPES,METEO\\.MEASURE_UNITS",
+    "message.key.columns": "METEO.METERED_VALUES:STATION_ID",
+    "snapshot.mode": "initial",
+    "snapshot.locking.mode": "none",
+    "heartbeat.interval.ms": "10000",
+    "schema.history.internal.kafka.bootstrap.servers": "kafka:9092",
+    "schema.history.internal.kafka.topic": "schema-history.meteo-oracle",
+    "schema.history.internal.store.only.captured.tables.ddl": "true"
+  }
+}

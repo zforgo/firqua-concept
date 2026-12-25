@@ -144,7 +144,6 @@ services:
       test: [ "CMD-SHELL", "/opt/kafka/bin/kafka-cluster.sh api-versions --bootstrap-server localhost:9092 >/dev/null 2>&1" ]
       interval: 10s
       retries: 10
-
   debezium-connect:
     image: quay.io/debezium/connect:3.8
     environment:
@@ -160,6 +159,7 @@ services:
       OFFSET_STORAGE_REPLICATION_FACTOR: 1
 
       DEVICE_DB_DEBEZIUM_PASSWORD: debezium1234
+      METEO_ORACLE_DB_DEBEZIUM_PASSWORD: debezium1234
     entrypoint: [ "/bin/bash", "-c" ]
     command: [ "exec /kafka/bin/connect-standalone.sh /config/worker.properties /connectors/*.json" ]
     volumes:
@@ -174,11 +174,12 @@ services:
         condition: service_healthy
       device-manager-db:
         condition: service_healthy
+      external-meteo-oracle:
+        condition: service_healthy
     healthcheck:
       test: [ "CMD", "curl", "-fs", "http://localhost:8083/connectors" ]
       interval: 5s
       retries: 30
-
   redpanda-console:
     image: docker.redpanda.com/redpandadata/console:v3.15.0
     environment:
@@ -191,7 +192,25 @@ services:
     depends_on:
       - kafka
       - debezium-connect
-
+  external-meteo-oracle:
+    image: gvenzl/oracle-xe:21-slim
+    environment:
+      <<: *common-env
+      ORACLE_PASSWORD: admin1234
+      APP_USER: meteo
+      APP_USER_PASSWORD: meteo1234
+      DEBEZIUM_PASSWORD: debezium1234
+    volumes:
+      - external-oracle-data:/opt/oracle/oradata
+      - ./sensors/oracle/:/container-entrypoint-initdb.d
+    ports:
+      - "51521:1521"
+      - "55500:5500"
+    healthcheck:
+      test: [ "CMD-SHELL", "/opt/oracle/healthcheck.sh" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 networks:
   internal-monitoring:
     driver: bridge
@@ -215,3 +234,4 @@ volumes:
   prometheus-data:
   kafka-data:
   connect-offsets:
+  external-oracle-data:
