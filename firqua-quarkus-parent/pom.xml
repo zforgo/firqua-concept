@@ -141,5 +141,7 @@
 
         <module>../device-management</module>
         <module>../device-monitoring</module>
+
+        <module>../cdc-adapters</module>
     </modules>
 </project>
