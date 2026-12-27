@@ -12,7 +12,9 @@ public interface AdapterConfig {
     interface MetricConfig {
 
         String source();
+
         String target();
-		String targetUnit();
+
+        String targetUnit();
     }
 }
