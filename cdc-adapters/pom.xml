@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.github.zforgo.firqua</groupId>
+        <artifactId>firqua-quarkus-parent</artifactId>
+        <version>${revision}</version>
+        <relativePath>../firqua-quarkus-parent/pom.xml</relativePath>
+    </parent>
+
+    <artifactId>firqua-cdc-adapters-parent</artifactId>
+    <name>FIRQUA :: CDC :: Adapters Aggregator</name>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>cdc-adapter-common</module>
+    </modules>
+</project>
