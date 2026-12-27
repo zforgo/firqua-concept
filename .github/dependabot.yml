@@ -10,6 +10,13 @@ updates:
     open-pull-requests-limit: 10
     labels:
       - kind/housekeeping
+    ignore:
+      # Quarkus majors need a manual migration.
+      - dependency-name: "io.quarkus*"
+        update-types: [ "version-update:semver-major" ]
+      # Dependabot can't resolve ${revision} from .mvn/maven.config, so update these manually.
+      - dependency-name: "org.apache.maven.wrapper:maven-wrapper"
+      - dependency-name: "org.apache.maven:apache-maven"
     # A dependency joins the first group it matches, so keep quarkus first.
     groups:
       quarkus:
