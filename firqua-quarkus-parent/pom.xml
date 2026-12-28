@@ -20,7 +20,6 @@
         <quarkus.platform.version>3.40.2.1</quarkus.platform.version>
         <skipITs>true</skipITs>
 
-        <debezium-quarkus-outbox.version>3.7.1.Final</debezium-quarkus-outbox.version>
         <quarkus-wiremock.version>2.0.0</quarkus-wiremock.version>
     </properties>
 
@@ -34,21 +33,22 @@
                 <scope>import</scope>
             </dependency>
             <dependency>
+                <groupId>io.quarkus.platform</groupId>
+                <artifactId>quarkus-debezium-bom</artifactId>
+                <version>${quarkus.platform.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
                 <groupId>${project.groupId}</groupId>
                 <artifactId>liquibase-lookup-extension</artifactId>
                 <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.debezium</groupId>
-                <artifactId>debezium-quarkus-outbox</artifactId>
-                <version>${debezium-quarkus-outbox.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.quarkiverse.wiremock</groupId>
                 <artifactId>quarkus-wiremock-test</artifactId>
                 <version>${quarkus-wiremock.version}</version>
             </dependency>
-
         </dependencies>
     </dependencyManagement>
 
