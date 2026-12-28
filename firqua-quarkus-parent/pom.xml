@@ -85,7 +85,6 @@
                 </plugin>
                 <plugin>
                     <artifactId>maven-surefire-plugin</artifactId>
-                    <version>${surefire-plugin.version}</version>
                     <configuration>
                         <argLine>@{argLine}</argLine>
                         <systemPropertyVariables>
@@ -96,7 +95,6 @@
                 </plugin>
                 <plugin>
                     <artifactId>maven-failsafe-plugin</artifactId>
-                    <version>${surefire-plugin.version}</version>
                     <executions>
                         <execution>
                             <goals>
