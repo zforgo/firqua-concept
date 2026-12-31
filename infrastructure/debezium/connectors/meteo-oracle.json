@@ -15,6 +15,7 @@
     "snapshot.mode": "initial",
     "snapshot.locking.mode": "none",
     "heartbeat.interval.ms": "10000",
+    "include.schema.changes": "false",
     "schema.history.internal.kafka.bootstrap.servers": "kafka:9092",
     "schema.history.internal.kafka.topic": "schema-history.meteo-oracle",
     "schema.history.internal.store.only.captured.tables.ddl": "true"
